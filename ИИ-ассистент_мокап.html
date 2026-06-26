@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ИИ-ассистент Райтек — Мокап</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+  body{background:#f0f0ee;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+
+  /* Colors */
+  :root{
+    --bg:#ffffff;
+    --bg2:#f7f7f5;
+    --bg3:#f0f0ee;
+    --border:#e0e0dc;
+    --border2:#c8c8c4;
+    --text:#1a1a18;
+    --text2:#5a5a56;
+    --text3:#9a9a96;
+    --accent:#2563eb;
+    --accent-bg:#eff6ff;
+    --accent-border:#bfdbfe;
+    --accent-text:#1d4ed8;
+    --success-bg:#f0fdf4;
+    --success-text:#15803d;
+    --success-border:#bbf7d0;
+    --danger-bg:#fef2f2;
+    --danger-text:#dc2626;
+    --danger-border:#fecaca;
+    --radius:8px;
+  }
+
+  .app-wrap{width:900px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--bg);box-shadow:0 4px 24px rgba(0,0,0,0.08)}
+
+  /* Login */
+  #login-screen{display:flex;align-items:center;justify-content:center;min-height:660px;background:var(--bg3)}
+  .login-card{width:340px;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:32px}
+  .login-card .logo{text-align:center;margin-bottom:24px;color:var(--accent);font-size:36px}
+  .login-card h2{text-align:center;font-size:17px;font-weight:600;color:var(--text);margin-bottom:4px}
+  .login-card p{text-align:center;font-size:13px;color:var(--text3);margin-bottom:24px}
+  .form-label{font-size:12px;color:var(--text2);margin-bottom:5px;display:block}
+  .form-input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;color:var(--text);background:var(--bg);margin-bottom:14px;outline:none}
+  .form-input:focus{border-color:var(--accent)}
+  .btn-primary{width:100%;padding:10px;border-radius:var(--radius);background:var(--accent);color:#fff;border:none;font-size:14px;font-weight:500;cursor:pointer;margin-top:4px}
+  .btn-primary:hover{background:#1d4ed8}
+
+  /* App layout */
+  #app{display:none;height:660px;flex-direction:row}
+  .sidebar{width:215px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+  .sidebar-logo{padding:15px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text)}
+  .sidebar-logo i{font-size:18px;color:var(--accent)}
+  .sidebar-nav{flex:1;padding:8px;overflow-y:auto}
+  .nav-section{font-size:10px;color:var(--text3);padding:10px 10px 4px;text-transform:uppercase;letter-spacing:0.06em}
+  .nav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius);cursor:pointer;font-size:13px;color:var(--text2);transition:background 0.12s}
+  .nav-item:hover{background:var(--bg3)}
+  .nav-item.active{background:var(--accent-bg);color:var(--accent-text)}
+  .nav-item i{font-size:16px}
+  .chat-tab{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:var(--radius);cursor:pointer;font-size:12px;color:var(--text2);border:1px solid var(--border);background:var(--bg);margin-bottom:4px;transition:all 0.12s}
+  .chat-tab.active{background:var(--accent-bg);color:var(--accent-text);border-color:var(--accent-border)}
+  .chat-tab:hover:not(.active){background:var(--bg3)}
+  .add-chat-btn{width:100%;padding:7px 10px;border-radius:var(--radius);border:1px dashed var(--border2);background:none;color:var(--text3);font-size:12px;cursor:pointer;text-align:left;margin-bottom:4px}
+  .add-chat-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .sidebar-user{padding:11px 12px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--accent-text);flex-shrink:0}
+
+  /* Main */
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+  .screen{display:none;flex-direction:column;height:100%}
+  .screen.active{display:flex}
+  .topbar{padding:12px 20px;border-bottom:1px solid var(--border);background:var(--bg2);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+  .topbar-title{font-size:14px;font-weight:600;color:var(--text)}
+  .topbar-sub{font-size:11px;color:var(--text3);margin-top:2px}
+  .badge-green{font-size:11px;padding:3px 9px;border-radius:20px;background:var(--success-bg);color:var(--success-text);border:1px solid var(--success-border)}
+  .badge-red{font-size:11px;padding:3px 9px;border-radius:20px;background:var(--danger-bg);color:var(--danger-text);border:1px solid var(--danger-border)}
+  .badge-gray{font-size:11px;padding:3px 9px;border-radius:20px;background:var(--bg3);color:var(--text3);border:1px solid var(--border)}
+
+  /* Chat */
+  .chat-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+  .msg-bot{display:flex;gap:10px}
+  .msg-user{display:flex;gap:10px;justify-content:flex-end}
+  .bot-avatar{width:28px;height:28px;border-radius:50%;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--accent)}
+  .bot-avatar i{font-size:14px}
+  .user-avatar{width:28px;height:28px;border-radius:50%;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text2);flex-shrink:0}
+  .bubble-bot{padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.55;color:var(--text);background:var(--bg2);border:1px solid var(--border);max-width:420px;white-space:pre-line}
+  .bubble-user{padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.55;background:var(--accent);color:#fff;max-width:340px;white-space:pre-line}
+  .src-tags{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap}
+  .src-tag{font-size:11px;padding:3px 9px;border-radius:20px;background:var(--bg3);border:1px solid var(--border);color:var(--text2)}
+  .feedback-row{margin-top:8px;display:flex;gap:6px}
+  .btn-fb{font-size:12px;padding:5px 13px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg2);color:var(--text2);cursor:pointer}
+  .btn-fb:hover{border-color:var(--accent);color:var(--accent)}
+  .not-helped-box{margin-top:6px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;max-width:380px}
+
+  /* File progress */
+  .file-prog{display:none;padding:9px 20px;background:var(--accent-bg);border-top:1px solid var(--accent-border);flex-shrink:0}
+  .prog-bar-wrap{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+  .prog-bar{height:100%;background:var(--accent);width:0%;transition:width 0.08s;border-radius:2px}
+
+  /* Input area */
+  .chat-input-area{padding:12px 20px;border-top:1px solid var(--border);background:var(--bg2);flex-shrink:0;position:relative}
+  .chip-popup{position:absolute;bottom:100%;left:20px;right:20px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;display:none;z-index:100;box-shadow:0 -4px 20px rgba(0,0,0,0.08);margin-bottom:4px}
+  .chip-popup.show{display:block}
+  .chip-popup-title{font-size:11px;color:var(--text3);margin-bottom:8px}
+  .chip{display:inline-flex;align-items:center;padding:6px 13px;border-radius:20px;border:1px solid var(--border);background:var(--bg3);font-size:12px;color:var(--text);cursor:pointer;margin:3px;transition:all 0.12s}
+  .chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+  .chip.ot:hover{border-color:var(--danger-text);color:var(--danger-text);background:var(--danger-bg)}
+  .file-pick-popup{position:absolute;bottom:100%;right:20px;width:270px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;display:none;z-index:100;box-shadow:0 -4px 20px rgba(0,0,0,0.08);margin-bottom:4px}
+  .file-pick-popup.show{display:block}
+  .file-pick-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius);cursor:pointer;font-size:12px;color:var(--text);border:1px solid var(--border);background:var(--bg3);margin-bottom:6px;transition:all 0.12s}
+  .file-pick-item:last-child{margin-bottom:0}
+  .file-pick-item:hover{border-color:var(--accent);background:var(--accent-bg);color:var(--accent)}
+  .file-pick-item.used{opacity:0.35;pointer-events:none}
+  .input-row{display:flex;gap:8px;align-items:center}
+  .icon-btn{width:34px;height:34px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.12s}
+  .icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .icon-btn.recording{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger-text)}
+  .mic-wave{display:none;flex:1;height:34px;border-radius:var(--radius);border:1px solid var(--accent-border);background:var(--accent-bg);align-items:center;justify-content:center;gap:4px}
+  .wave-bar{width:3px;border-radius:2px;background:var(--accent);animation:wave 0.8s ease-in-out infinite}
+  @keyframes wave{0%,100%{transform:scaleY(0.4)}50%{transform:scaleY(1)}}
+  @keyframes pulse{0%,100%{opacity:0.25}50%{opacity:1}}
+  .text-input{flex:1;height:34px;border-radius:var(--radius);border:1px solid var(--border);padding:0 12px;font-size:13px;color:var(--text);background:var(--bg);outline:none}
+  .text-input:focus{border-color:var(--accent)}
+  .send-btn{width:34px;height:34px;border-radius:var(--radius);background:var(--accent);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .send-btn:hover{background:#1d4ed8}
+  .input-meta{font-size:11px;color:var(--text3);margin-top:7px;display:flex;gap:14px;align-items:center}
+  .input-meta i{font-size:12px;vertical-align:-1px}
+
+  /* Content screens */
+  .content{flex:1;overflow-y:auto;padding:20px}
+
+  /* Stats */
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+  .stat-card{background:var(--bg2);border-radius:var(--radius);padding:14px;border:1px solid var(--border)}
+  .stat-label{font-size:11px;color:var(--text3);margin-bottom:6px}
+  .stat-value{font-size:24px;font-weight:600;color:var(--text)}
+  .stat-sub{font-size:11px;margin-top:3px}
+
+  /* Table */
+  .data-table{width:100%;border-collapse:collapse;font-size:12px}
+  .data-table th{text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);color:var(--text3);font-weight:500}
+  .data-table td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--text)}
+  .data-table tr:hover td{background:var(--bg2)}
+
+  /* Files screen */
+  .drop-zone{border:1.5px dashed var(--border2);border-radius:12px;padding:28px;text-align:center;cursor:pointer;color:var(--text3);font-size:13px;transition:all 0.15s}
+  .drop-zone:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+  .drop-zone i{font-size:26px;display:block;margin-bottom:10px}
+  .file-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);margin-bottom:8px}
+
+  /* Source item */
+  .source-row{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);margin-bottom:8px}
+  .source-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+  .btn-sm{font-size:12px;padding:5px 12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg2);color:var(--text2);cursor:pointer;margin-left:8px}
+  .btn-sm:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-add{font-size:12px;padding:6px 14px;border-radius:var(--radius);background:var(--accent);color:#fff;border:none;cursor:pointer}
+
+  /* Settings */
+  .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+  .mode-card{padding:11px;border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;background:var(--bg3);transition:all 0.12s}
+  .mode-card.selected{border:2px solid var(--accent);background:var(--accent-bg)}
+  .mode-card-title{font-size:12px;font-weight:600;color:var(--text)}
+  .mode-card.selected .mode-card-title{color:var(--accent-text)}
+  .mode-card-desc{font-size:11px;color:var(--text3);margin-top:3px}
+  .settings-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+  .settings-box-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px}
+
+  /* Thinking dots */
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--text3);display:inline-block;animation:pulse 1.2s infinite}
+
+  /* Upload progress in files screen */
+  .upload-prog{display:none;margin-top:12px;padding:12px;background:var(--accent-bg);border-radius:var(--radius);border:1px solid var(--accent-border)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" class="app-wrap">
+  <div style="display:flex;align-items:center;justify-content:center;height:660px;background:var(--bg3)">
+    <div class="login-card">
+      <div class="logo"><i class="ti ti-brain"></i></div>
+      <h2>ИИ-ассистент</h2>
+      <p>Войдите чтобы продолжить</p>
+      <label class="form-label">Логин</label>
+      <input class="form-input" type="text" value="admin@raytec.pro">
+      <label class="form-label">Пароль</label>
+      <input class="form-input" type="password" value="••••••••">
+      <button class="btn-primary" onclick="showApp()">Войти</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="app-wrap" style="display:none;flex-direction:row">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo"><i class="ti ti-brain"></i> ИИ-ассистент</div>
+    <div class="sidebar-nav">
+      <div class="nav-section">Чаты</div>
+      <div id="chat-tabs"></div>
+      <button id="add-chat-btn" class="add-chat-btn" onclick="addChat()">+ Новый чат</button>
+      <div class="nav-section">Разделы</div>
+      <div class="nav-item" id="nav-files" onclick="switchScreen('files')"><i class="ti ti-folder"></i> Мои файлы</div>
+      <div class="nav-item" id="nav-history" onclick="switchScreen('history')"><i class="ti ti-history"></i> История</div>
+      <div class="nav-section">Администратор</div>
+      <div class="nav-item" id="nav-stats" onclick="switchScreen('stats')"><i class="ti ti-chart-bar"></i> Статистика</div>
+      <div class="nav-item" id="nav-sources" onclick="switchScreen('sources')"><i class="ti ti-database"></i> Источники</div>
+      <div class="nav-item" id="nav-settings" onclick="switchScreen('settings')"><i class="ti ti-settings"></i> Настройки</div>
+      <div class="nav-item" id="nav-logs" onclick="switchScreen('logs')"><i class="ti ti-list"></i> Логи</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar">СК</div>
+      <div><div style="font-size:12px;font-weight:600;color:var(--text)">Степан</div><div style="font-size:10px;color:var(--text3)">Аналитик</div></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- CHAT SCREEN -->
+    <div id="screen-chat" class="screen">
+      <div class="topbar">
+        <div><div class="topbar-title" id="chat-title">Чат 1</div><div class="topbar-sub">База знаний: Корпоративная база Райтек</div></div>
+        <span class="badge-green">● Онлайн</span>
+      </div>
+      <div id="chat-messages" class="chat-messages">
+        <div class="msg-bot">
+          <div class="bot-avatar"><i class="ti ti-brain"></i></div>
+          <div class="bubble-bot">Привет! Нажмите на поле ввода чтобы выбрать тему, или задайте вопрос текстом.</div>
+        </div>
+      </div>
+      <div id="file-prog" class="file-prog">
+        <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--accent)">
+          <i class="ti ti-file-spreadsheet" style="font-size:16px"></i>
+          <span id="fp-name"></span>
+          <div class="prog-bar-wrap"><div id="fp-bar" class="prog-bar"></div></div>
+          <span id="fp-pct">0%</span>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <div id="chip-popup" class="chip-popup">
+          <div class="chip-popup-title">Выберите тему вопроса:</div>
+          <span class="chip" onmousedown="pickChip(0)">💊 Больничный</span>
+          <span class="chip" onmousedown="pickChip(1)">🏖️ Отпуск</span>
+          <span class="chip" onmousedown="pickChip(2)">✈️ Командировка</span>
+          <span class="chip" onmousedown="pickChip(3)">📚 Сертификация 1С</span>
+          <span class="chip" onmousedown="pickChip(4)">💰 ДМС и бонусы</span>
+          <span class="chip ot" onmousedown="pickChip(5)">💵 Курс доллара</span>
+          <span class="chip ot" onmousedown="pickChip(6)">🥧 Рецепт пирога</span>
+        </div>
+        <div id="file-pick-popup" class="file-pick-popup">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Выберите файл для анализа:</div>
+          <div id="file-list"></div>
+        </div>
+        <div class="input-row">
+          <button id="mic-btn" class="icon-btn" onclick="toggleMic()" title="Голосовой ввод"><i class="ti ti-microphone" style="font-size:15px"></i></button>
+          <button class="icon-btn" onclick="toggleFilePicker()" title="Прикрепить файл"><i class="ti ti-paperclip" style="font-size:15px"></i></button>
+          <div id="mic-wave" class="mic-wave">
+            <span style="font-size:11px;color:var(--accent);margin-right:6px">Запись...</span>
+            <div class="wave-bar" style="height:14px;animation-delay:0s"></div>
+            <div class="wave-bar" style="height:20px;animation-delay:0.15s"></div>
+            <div class="wave-bar" style="height:10px;animation-delay:0.3s"></div>
+            <div class="wave-bar" style="height:18px;animation-delay:0.1s"></div>
+            <div class="wave-bar" style="height:12px;animation-delay:0.25s"></div>
+          </div>
+          <input id="chat-input" class="text-input" placeholder="Напишите вопрос или нажмите сюда..." onfocus="showChips()" onblur="hideChips()" onkeydown="if(event.key==='Enter')sendText()">
+          <button class="send-btn" onclick="sendText()"><i class="ti ti-send" style="font-size:15px"></i></button>
+        </div>
+        <div class="input-meta">
+          <span><i class="ti ti-cpu"></i> GigaChat</span>
+          <span><i class="ti ti-database"></i> Confluence</span>
+          <span id="attached-label" style="display:none;color:var(--accent)"><i class="ti ti-paperclip"></i> <span id="att-count">0</span> файл(а) прикреплено</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILES SCREEN -->
+    <div id="screen-files" class="screen">
+      <div class="topbar">
+        <div><div class="topbar-title">Мои файлы</div><div class="topbar-sub">Личное хранилище — доступно в чате</div></div>
+        <div style="font-size:12px;color:var(--text3);background:var(--bg2);padding:4px 12px;border-radius:var(--radius);border:1px solid var(--border)"><span id="storage-used">0.0</span> ГБ / 5 ГБ</div>
+      </div>
+      <div class="content">
+        <div style="background:var(--bg3);border-radius:4px;height:6px;margin-bottom:20px;overflow:hidden">
+          <div id="storage-bar" style="height:100%;background:var(--accent);width:0%;transition:width 0.4s;border-radius:4px"></div>
+        </div>
+        <div id="files-grid"></div>
+        <div id="drop-zone" class="drop-zone" onclick="simulateUpload()">
+          <i class="ti ti-upload"></i>
+          Нажмите чтобы загрузить файл
+          <div style="font-size:11px;margin-top:4px">PDF, DOCX, XLSX, TXT — до 500 МБ</div>
+        </div>
+        <div id="upload-prog" class="upload-prog">
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--accent);margin-bottom:8px">
+            <i class="ti ti-file" style="font-size:16px"></i><span id="up-name"></span>
+          </div>
+          <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden"><div id="up-bar" class="prog-bar"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY SCREEN -->
+    <div id="screen-history" class="screen">
+      <div class="topbar"><div class="topbar-title">История диалогов</div></div>
+      <div class="content">
+        <div id="history-list"></div>
+        <div id="history-empty" style="color:var(--text3);font-size:13px;text-align:center;padding-top:50px">История появится после первого диалога</div>
+      </div>
+    </div>
+
+    <!-- STATS SCREEN -->
+    <div id="screen-stats" class="screen">
+      <div class="topbar"><div><div class="topbar-title">Статистика</div><div class="topbar-sub">Июнь 2026</div></div></div>
+      <div class="content">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Всего вопросов</div><div class="stat-value">1 284</div><div class="stat-sub" style="color:var(--success-text)">↑ 12% к прошлому месяцу</div></div>
+          <div class="stat-card"><div class="stat-label">Доля ответов</div><div class="stat-value">78%</div><div class="stat-sub" style="color:var(--success-text)">↑ 5%</div></div>
+          <div class="stat-card"><div class="stat-label">Не по теме</div><div class="stat-value">87</div><div class="stat-sub" style="color:var(--text3)">6.8% от всех</div></div>
+        </div>
+        <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px">Топ тем</div>
+        <table class="data-table">
+          <tr><th>Тема</th><th style="text-align:right">Вопросов</th></tr>
+          <tr><td>Больничный и отпуск</td><td style="text-align:right">312</td></tr>
+          <tr><td>Сертификация 1С</td><td style="text-align:right">198</td></tr>
+          <tr><td>ДМС и бонусы</td><td style="text-align:right">145</td></tr>
+          <tr><td>Командировки</td><td style="text-align:right">89</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- SOURCES SCREEN -->
+    <div id="screen-sources" class="screen">
+      <div class="topbar"><div class="topbar-title">Источники базы знаний</div><button class="btn-add">+ Добавить</button></div>
+      <div class="content">
+        <div class="source-row">
+          <div class="source-icon" style="background:var(--accent-bg);color:var(--accent)"><i class="ti ti-topology-star"></i></div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:600">Confluence</div><div style="font-size:11px;color:var(--text3)">cf.aisupport.raytec.pro · 47 статей</div></div>
+          <span class="badge-green">Активен</span>
+          <button class="btn-sm">Настроить</button>
+        </div>
+        <div class="source-row">
+          <div class="source-icon" style="background:var(--bg3);color:var(--text2)"><i class="ti ti-brand-bitbucket"></i></div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:600">Bitrix</div><div style="font-size:11px;color:var(--text3)">Не подключено</div></div>
+          <span class="badge-gray">Не активен</span>
+          <button class="btn-sm">Подключить</button>
+        </div>
+        <div class="source-row">
+          <div class="source-icon" style="background:var(--bg3);color:var(--text2)"><i class="ti ti-file"></i></div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:600">Файлы на диске</div><div style="font-size:11px;color:var(--text3)">Не подключено</div></div>
+          <span class="badge-gray">Не активен</span>
+          <button class="btn-sm">Подключить</button>
+        </div>
+        <div class="source-row">
+          <div class="source-icon" style="background:var(--bg3);color:var(--text2)"><i class="ti ti-ticket"></i></div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:600">Service Desk</div><div style="font-size:11px;color:var(--text3)">Не подключено</div></div>
+          <span class="badge-gray">Не активен</span>
+          <button class="btn-sm">Подключить</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS SCREEN -->
+    <div id="screen-settings" class="screen">
+      <div class="topbar"><div class="topbar-title">Настройки системы</div></div>
+      <div class="content">
+        <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px">Режим работы</div>
+        <div class="mode-grid">
+          <div class="mode-card selected" onclick="selectMode(this)"><div class="mode-card-title">По базе знаний</div><div class="mode-card-desc">Только из источников</div></div>
+          <div class="mode-card" onclick="selectMode(this)"><div class="mode-card-title">Внешняя LLM</div><div class="mode-card-desc">Как ChatGPT</div></div>
+          <div class="mode-card" onclick="selectMode(this)"><div class="mode-card-title">Комбинированный</div><div class="mode-card-desc">БЗ + внешняя LLM</div></div>
+          <div class="mode-card" onclick="selectMode(this)"><div class="mode-card-title">Своя база знаний</div><div class="mode-card-desc">Загрузка вручную</div></div>
+        </div>
+        <div class="settings-box">
+          <div class="settings-box-title">Модель (LLM)</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);padding:4px 0">
+            <i class="ti ti-cpu" style="font-size:18px;color:var(--accent)"></i>
+            GigaChat — активна
+          </div>
+        </div>
+        <div class="settings-box">
+          <div class="settings-box-title">Дополнительно</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+            <span style="font-size:13px;color:var(--text)">Голосовой ввод</span>
+            <div class="toggle" onclick="toggleSwitch(this)" data-on="false" style="width:38px;height:21px;border-radius:11px;background:var(--border2);cursor:pointer;position:relative;transition:background 0.2s"><div style="width:17px;height:17px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.2)"></div></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0">
+            <span style="font-size:13px;color:var(--text)">Уточняющие вопросы</span>
+            <div class="toggle" onclick="toggleSwitch(this)" data-on="true" style="width:38px;height:21px;border-radius:11px;background:var(--accent);cursor:pointer;position:relative;transition:background 0.2s"><div style="width:17px;height:17px;background:#fff;border-radius:50%;position:absolute;top:2px;left:19px;transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.2)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGS SCREEN -->
+    <div id="screen-logs" class="screen">
+      <div class="topbar"><div class="topbar-title">Логи диалогов</div></div>
+      <div class="content">
+        <div id="logs-list"></div>
+        <div id="logs-empty" style="color:var(--text3);font-size:13px;text-align:center;padding-top:50px">Логи появятся после первого диалога</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const chipData=[
+  {q:"Как оформить больничный?",ot:false,answer:"Для оформления больничного:\n1. Откройте электронный больничный в поликлинике\n2. Уведомите руководителя в день открытия\n3. После закрытия передайте номер ЭЛН в бухгалтерию через СБИС",src:["Кадровые вопросы / Больничный"],links:[{title:"Всё о больничном",url:"cf.aisupport.raytec.pro/pages/1310777"},{contact:"Мария Иванова Петровна",dept:"Отдел кадров",note:"Напишите в Битрикс"}]},
+  {q:"Как оформить отпуск?",ot:false,answer:"Для оформления отпуска:\n1. Подайте заявление в СБИС за 2 недели\n2. Согласуйте с руководителем\n3. Получите приказ от HR",src:["Кадровые вопросы / Отпуск"],links:[{title:"Всё об отпуске",url:"cf.aisupport.raytec.pro/pages/1310790"},{contact:"Мария Иванова Петровна",dept:"Отдел кадров",note:"Напишите в Битрикс"}]},
+  {q:"Как оформить командировку?",ot:false,answer:"Для командировки:\n1. Согласуйте даты с руководителем\n2. Оформите заявку в системе\n3. Сохраните все чеки для авансового отчёта",src:["Командировки / Регистрация"],links:[{title:"Инструкция по командировкам",url:"cf.aisupport.raytec.pro/pages/1310772"},{contact:"Олег Сергеевич Громов",dept:"Бухгалтерия",note:"Напишите в Битрикс"}]},
+  {q:"Как записаться на сертификацию 1С?",ot:false,answer:"Сертификация 1С:\n1. Выберите экзамен в разделе «Обучение»\n2. Согласуйте с HR\n3. Зарегистрируйтесь на сайте 1С:Учебный центр",src:["Обучение / Сертификация 1С"],links:[{title:"Сертификация 1С",url:"cf.aisupport.raytec.pro/pages/1310792"},{contact:"Екатерина Алексеевна Лисова",dept:"HR",note:"Напишите в Битрикс"}]},
+  {q:"Как подключить ДМС и бонусы?",ot:false,answer:"ДМС доступен после 3 месяцев работы.\n1. Напишите в HR\n2. Выберите страховую из списка\n3. Получите полис в течение 5 рабочих дней",src:["Кадровые вопросы / ДМС"],links:[{title:"ДМС и бенефиты",url:"cf.aisupport.raytec.pro/pages/1310785"},{contact:"Екатерина Алексеевна Лисова",dept:"HR",note:"Напишите в Битрикс"}]},
+  {q:"Какой сейчас курс доллара?",ot:true},
+  {q:"Напиши рецепт пирога",ot:true}
+];
+
+const availableFiles=[
+  {name:"трудозатраты_июнь.xlsx",icon:"ti-file-spreadsheet",size:"0.8 МБ",sizeMb:0.8,q:"Проверь, правильно ли оформлены трудозатраты",answer:"Проверил таблицу трудозатрат.\n\nЗамечания:\n• Строки 14–16: нет кода задачи\n• Строка 23: итог не совпадает с детализацией (−4 ч.)\n• Столбец «Исполнитель» не заполнен в 3 строках\n\nОстальное оформлено корректно."},
+  {name:"регламент_командировок.docx",icon:"ti-file-text",size:"1.2 МБ",sizeMb:1.2,q:"Какие документы нужны для командировки?",answer:"По регламенту:\n1. Служебная записка — подписанная руководителем\n2. Приказ о командировке — оформляется HR\n3. Авансовый отчёт — в течение 3 дней\n4. Все чеки и посадочные талоны"},
+  {name:"пример_заявки.pdf",icon:"ti-file-description",size:"0.5 МБ",sizeMb:0.5,q:"Покажи пример правильно заполненной заявки",answer:"В документе — пример заявки с полями:\n• Тема обращения\n• Описание проблемы\n• Приоритет (Низкий / Средний / Высокий)\n• Контакт заявителя\n\nВсе поля заполнены по стандарту компании."},
+  {name:"инструкция_СБИС.pdf",icon:"ti-file-description",size:"2.1 МБ",sizeMb:2.1,q:"Как работать с СБИС?",answer:"СБИС используется для:\n• Кадровый ЭДО — заявления, приказы\n• Отпуска и больничные — подача и согласование\n• Авансовые отчёты — после командировок\n\nДля входа используйте корпоративный логин."},
+  {name:"онбординг_аналитика.docx",icon:"ti-file-text",size:"0.9 МБ",sizeMb:0.9,q:"Что делать новому аналитику в первый месяц?",answer:"План адаптации аналитика:\nНеделя 1: знакомство с командой, изучение базы знаний\nНеделя 2: изучение конфигурации 1С\nНеделя 3–4: участие в проекте под наставничеством"},
+  {name:"структура_отчётности.xlsx",icon:"ti-file-spreadsheet",size:"1.5 МБ",sizeMb:1.5,q:"Объясни структуру отчётности в таблице",answer:"Таблица содержит:\n• Лист 1: сводный отчёт по проектам\n• Лист 2: детализация по сотрудникам\n• Лист 3: динамика за квартал\n\nЦвета: синий — план, зелёный — факт, красный — отклонение."}
+];
+
+let chats=[{id:1,title:"Чат 1",msgs:[],history:[]}];
+let activeChatId=1;
+let isThinking=false;
+let micActive=false;
+let voiceIdx=0;
+let usedFiles=[];
+let myFiles=[];
+let storageUsed=0;
+let filePickOpen=false;
+const voiceQs=["Как оформить больничный?","Когда можно взять отпуск?","Как записаться на сертификацию 1С?"];
+
+function showApp(){
+  document.getElementById('login-screen').style.display='none';
+  const app=document.getElementById('app');
+  app.style.display='flex';
+  renderChatTabs();
+  renderFilePicker();
+  renderFilesScreen();
+  switchScreen('chat');
+}
+
+function renderChatTabs(){
+  const ct=document.getElementById('chat-tabs');
+  ct.innerHTML='';
+  chats.forEach(c=>{
+    const div=document.createElement('div');
+    div.className='chat-tab'+(c.id===activeChatId?' active':'');
+    div.innerHTML=`<i class="ti ti-message" style="font-size:13px"></i><span style="flex:1">${c.title}</span>`;
+    div.onclick=()=>switchChat(c.id);
+    ct.appendChild(div);
+  });
+  document.getElementById('add-chat-btn').style.display=chats.length>=3?'none':'block';
+}
+
+function addChat(){
+  if(chats.length>=3)return;
+  const id=Date.now();
+  chats.push({id,title:'Чат '+(chats.length+1),msgs:[],history:[]});
+  switchChat(id);
+  renderChatTabs();
+}
+
+function switchChat(id){
+  activeChatId=id;
+  const c=chats.find(x=>x.id===id);
+  document.getElementById('chat-title').textContent=c.title;
+  const msgs=document.getElementById('chat-messages');
+  msgs.innerHTML='';
+  if(c.msgs.length===0){
+    msgs.innerHTML='<div class="msg-bot"><div class="bot-avatar"><i class="ti ti-brain"></i></div><div class="bubble-bot">Привет! Нажмите на поле ввода чтобы выбрать тему, или задайте вопрос текстом.</div></div>';
+  } else {
+    c.msgs.forEach(m=>msgs.appendChild(m.cloneNode(true)));
+  }
+  renderChatTabs();
+  switchScreen('chat');
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function switchScreen(name){
+  ['chat','files','history','stats','sources','settings','logs'].forEach(s=>{
+    const el=document.getElementById('screen-'+s);
+    if(el){el.classList.remove('active');el.style.display='none';}
+  });
+  const el=document.getElementById('screen-'+name);
+  if(el){el.classList.add('active');el.style.display='flex';}
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const nav=document.getElementById('nav-'+name);
+  if(nav)nav.classList.add('active');
+  if(name==='history')renderHistory();
+  if(name==='logs')renderLogs();
+}
+
+function showChips(){setTimeout(()=>document.getElementById('chip-popup').classList.add('show'),80);}
+function hideChips(){setTimeout(()=>document.getElementById('chip-popup').classList.remove('show'),180);}
+
+function pickChip(idx){
+  document.getElementById('chip-popup').classList.remove('show');
+  if(isThinking)return;
+  const chip=chipData[idx];
+  addUserMsg(chip.q);
+  if(chip.ot){
+    showThinking(()=>addBotMsg("Этот вопрос выходит за рамки корпоративной базы знаний. Я отвечаю только на рабочие темы — кадровые вопросы, обучение, ИТ и другие.",[],'ot'));
+  } else {
+    showThinking(()=>addBotMsg(chip.answer,chip.src,chip.links));
+  }
+}
+
+function sendText(){
+  const input=document.getElementById('chat-input');
+  const text=input.value.trim();
+  if(!text||isThinking)return;
+  input.value='';
+  addUserMsg(text);
+  showThinking(()=>addBotMsg("По вашему запросу точного ответа в базе знаний не найдено. Уточните вопрос или выберите тему из предложенных.",[],'ot'));
+}
+
+function toggleMic(){
+  if(isThinking)return;
+  if(micActive){micActive=false;stopMicUI();return;}
+  micActive=true;
+  document.getElementById('mic-btn').classList.add('recording');
+  document.getElementById('mic-wave').style.display='flex';
+  document.getElementById('chat-input').style.display='none';
+  setTimeout(()=>{
+    const q=voiceQs[voiceIdx%voiceQs.length];voiceIdx++;
+    stopMicUI();
+    addUserMsg('🎤 '+q);
+    const match=chipData.find(c=>c.q===q);
+    showThinking(()=>{
+      if(match&&!match.ot)addBotMsg(match.answer,match.src,match.links);
+      else addBotMsg("По голосовому запросу найдена информация в базе знаний.",["Кадровые вопросы / Больничный"],chipData[0].links);
+    });
+  },2300);
+}
+
+function stopMicUI(){
+  micActive=false;
+  document.getElementById('mic-btn').classList.remove('recording');
+  document.getElementById('mic-wave').style.display='none';
+  document.getElementById('chat-input').style.display='';
+}
+
+function renderFilePicker(){
+  const list=document.getElementById('file-list');
+  list.innerHTML='';
+  const avail=availableFiles.filter(f=>!usedFiles.includes(f.name));
+  if(!avail.length){list.innerHTML='<div style="font-size:12px;color:var(--text3);text-align:center;padding:8px">Все файлы уже прикреплены</div>';return;}
+  avail.forEach(f=>{
+    const div=document.createElement('div');
+    div.className='file-pick-item';
+    div.innerHTML=`<i class="ti ${f.icon}" style="font-size:16px;color:var(--accent);flex-shrink:0"></i><div style="flex:1"><div style="font-size:12px;font-weight:600">${f.name}</div><div style="font-size:11px;color:var(--text3)">${f.size}</div></div>`;
+    div.onmousedown=()=>selectFile(f);
+    list.appendChild(div);
+  });
+}
+
+function toggleFilePicker(){
+  filePickOpen=!filePickOpen;
+  const pop=document.getElementById('file-pick-popup');
+  if(filePickOpen){renderFilePicker();pop.classList.add('show');}
+  else pop.classList.remove('show');
+}
+
+function selectFile(f){
+  document.getElementById('file-pick-popup').classList.remove('show');
+  filePickOpen=false;
+  usedFiles.push(f.name);
+  const prog=document.getElementById('file-prog');
+  document.getElementById('fp-name').textContent=f.name;
+  prog.style.display='block';
+  const bar=document.getElementById('fp-bar');
+  const pct=document.getElementById('fp-pct');
+  bar.style.width='0%';pct.textContent='0%';
+  let p=0;
+  const t=setInterval(()=>{
+    p+=7;bar.style.width=Math.min(p,100)+'%';pct.textContent=Math.min(p,100)+'%';
+    if(p>=100){clearInterval(t);setTimeout(()=>{prog.style.display='none';addUserMsg(`📎 ${f.name}\n${f.q}`);updateAttachedLabel();showThinking(()=>addBotMsg(f.answer,[`Файл: ${f.name}`],null));},300);}
+  },80);
+}
+
+function updateAttachedLabel(){
+  const lbl=document.getElementById('attached-label');
+  document.getElementById('att-count').textContent=usedFiles.length;
+  lbl.style.display=usedFiles.length>0?'inline-flex':'none';
+}
+
+function renderFilesScreen(){
+  const grid=document.getElementById('files-grid');
+  grid.innerHTML='';
+  myFiles.forEach(f=>{
+    const div=document.createElement('div');
+    div.className='file-row';
+    div.innerHTML=`<i class="ti ti-file" style="font-size:20px;color:var(--accent)"></i><div style="flex:1"><div style="font-size:13px;font-weight:600">${f.name}</div><div style="font-size:11px;color:var(--text3)">${f.sizeMb} МБ</div></div><button onclick="removeMyFile('${f.name}')" style="background:none;border:none;cursor:pointer;color:var(--text3)"><i class="ti ti-trash" style="font-size:15px"></i></button>`;
+    grid.appendChild(div);
+  });
+  document.getElementById('storage-used').textContent=storageUsed.toFixed(1);
+  document.getElementById('storage-bar').style.width=(storageUsed/5*100).toFixed(0)+'%';
+}
+
+function simulateUpload(){
+  const opts=[{name:'отчёт_июль.pdf',sizeMb:0.4},{name:'план_проекта.docx',sizeMb:0.7},{name:'данные_анализа.xlsx',sizeMb:1.1}];
+  const f=opts[Math.floor(Math.random()*opts.length)];
+  if(myFiles.find(x=>x.name===f.name))return;
+  const up=document.getElementById('upload-prog');
+  document.getElementById('up-name').textContent=f.name;
+  up.style.display='block';
+  const bar=document.getElementById('up-bar');
+  bar.style.width='0%';
+  let p=0;
+  const t=setInterval(()=>{
+    p+=9;bar.style.width=Math.min(p,100)+'%';
+    if(p>=100){clearInterval(t);setTimeout(()=>{up.style.display='none';myFiles.push(f);storageUsed=parseFloat((storageUsed+f.sizeMb).toFixed(1));renderFilesScreen();},300);}
+  },70);
+}
+
+function removeMyFile(name){
+  const f=myFiles.find(x=>x.name===name);
+  if(f)storageUsed=parseFloat(Math.max(0,storageUsed-f.sizeMb).toFixed(1));
+  myFiles=myFiles.filter(x=>x.name!==name);
+  renderFilesScreen();
+}
+
+function addUserMsg(text){
+  const msgs=document.getElementById('chat-messages');
+  const div=document.createElement('div');
+  div.className='msg-user';
+  div.innerHTML=`<div class="bubble-user">${text}</div><div class="user-avatar">СК</div>`;
+  msgs.appendChild(div);
+  const c=chats.find(x=>x.id===activeChatId);
+  c.msgs.push(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function showThinking(cb){
+  isThinking=true;
+  const msgs=document.getElementById('chat-messages');
+  const t=document.createElement('div');
+  t.id='thinker';t.className='msg-bot';
+  t.innerHTML=`<div class="bot-avatar"><i class="ti ti-brain"></i></div><div style="display:flex;align-items:center;gap:5px;padding:10px 0"><span class="dot"></span><span class="dot" style="animation-delay:0.2s"></span><span class="dot" style="animation-delay:0.4s"></span></div>`;
+  msgs.appendChild(t);msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{const el=document.getElementById('thinker');if(el)el.remove();cb();isThinking=false;},1800);
+}
+
+function addBotMsg(text,srcs,links){
+  const msgs=document.getElementById('chat-messages');
+  const div=document.createElement('div');
+  div.className='msg-bot';
+  const bid='b'+Math.random().toString(36).slice(2);
+  let inner=`<div class="bubble-bot">${text}</div>`;
+  if(srcs&&srcs.length)inner+=`<div class="src-tags">${srcs.map(s=>`<span class="src-tag">📄 ${s}</span>`).join('')}</div>`;
+  if(links&&links!=='ot'){
+    inner+=`<div class="feedback-row" id="${bid}"><button class="btn-fb" onmousedown="markHelped('${bid}')">👍 Помогло</button><button class="btn-fb" onmousedown="markNotHelped('${bid}',${JSON.stringify(links).replace(/"/g,'&quot;')})">👎 Не помогло</button></div>`;
+  }
+  div.innerHTML=`<div class="bot-avatar"><i class="ti ti-brain"></i></div><div style="max-width:450px">${inner}</div>`;
+  msgs.appendChild(div);
+  const c=chats.find(x=>x.id===activeChatId);
+  c.msgs.push(div);
+  const result=links==='ot'?'Не по теме':links?'Ожидание':'Ответ';
+  c.history.push({q:text.slice(0,60),result,bid});
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function markHelped(bid){
+  const el=document.getElementById(bid);
+  if(el){
+    el.innerHTML='<span style="font-size:12px;color:var(--success-text)">✓ Рады помочь!</span>';
+    const c=chats.find(x=>x.id===activeChatId);
+    const h=c.history.find(x=>x.bid===bid);
+    if(h)h.result='Помогло';
+  }
+}
+
+function markNotHelped(bid,links){
+  const el=document.getElementById(bid);
+  if(!el)return;
+  const c=chats.find(x=>x.id===activeChatId);
+  const h=c.history.find(x=>x.bid===bid);
+  if(h)h.result='Не помогло';
+  let html='<div class="not-helped-box"><div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px">Дополнительные материалы:</div>';
+  links.forEach(l=>{
+    if(l.title)html+=`<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px"><i class="ti ti-file-text" style="font-size:13px;color:var(--accent)"></i><span style="font-size:12px;color:var(--accent)">${l.title}</span><span style="font-size:11px;color:var(--text3)">(${l.url})</span></div>`;
+    if(l.contact)html+=`<div style="display:flex;align-items:center;gap:6px;margin-top:5px"><i class="ti ti-user" style="font-size:13px;color:var(--text2)"></i><div><div style="font-size:12px;color:var(--text)">${l.contact} — ${l.dept}</div><div style="font-size:11px;color:var(--text3)">${l.note}</div></div></div>`;
+  });
+  html+='</div>';
+  el.outerHTML=html;
+}
+
+function renderHistory(){
+  const list=document.getElementById('history-list');
+  const empty=document.getElementById('history-empty');
+  list.innerHTML='';
+  let all=[];
+  chats.forEach(c=>c.history.forEach(h=>all.push({chat:c.title,...h})));
+  if(!all.length){empty.style.display='block';return;}
+  empty.style.display='none';
+  const table=document.createElement('table');
+  table.className='data-table';
+  table.innerHTML='<tr><th>Чат</th><th>Вопрос</th><th style="text-align:center">Итог</th></tr>';
+  all.forEach(h=>{
+    const badge=h.result==='Помогло'?`<span class="badge-green">Помогло</span>`:h.result==='Не помогло'?`<span class="badge-red">Не помогло</span>`:h.result==='Не по теме'?`<span class="badge-gray">Не по теме</span>`:`<span style="font-size:11px;color:var(--text3)">—</span>`;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="color:var(--text3)">${h.chat}</td><td>${h.q}</td><td style="text-align:center">${badge}</td>`;
+    table.appendChild(tr);
+  });
+  list.appendChild(table);
+}
+
+function renderLogs(){
+  const list=document.getElementById('logs-list');
+  const empty=document.getElementById('logs-empty');
+  list.innerHTML='';
+  let all=[];
+  chats.forEach(c=>c.history.forEach(h=>all.push({chat:c.title,user:'Степан',...h})));
+  if(!all.length){empty.style.display='block';return;}
+  empty.style.display='none';
+  const table=document.createElement('table');
+  table.className='data-table';
+  table.innerHTML='<tr><th>Пользователь</th><th>Чат</th><th>Вопрос</th><th style="text-align:center">Итог</th></tr>';
+  all.forEach(h=>{
+    const badge=h.result==='Помогло'?`<span class="badge-green">Помогло</span>`:h.result==='Не помогло'?`<span class="badge-red">Не помогло</span>`:h.result==='Не по теме'?`<span class="badge-gray">Не по теме</span>`:`<span style="font-size:11px;color:var(--text3)">—</span>`;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${h.user}</td><td style="color:var(--text3)">${h.chat}</td><td>${h.q}</td><td style="text-align:center">${badge}</td>`;
+    table.appendChild(tr);
+  });
+  list.appendChild(table);
+}
+
+function selectMode(el){
+  document.querySelectorAll('.mode-card').forEach(m=>{m.classList.remove('selected');m.style.border='1px solid var(--border)';m.querySelector('.mode-card-title').style.color='var(--text)';});
+  el.classList.add('selected');el.style.border='2px solid var(--accent)';el.querySelector('.mode-card-title').style.color='var(--accent-text)';
+}
+
+function toggleSwitch(el){
+  const isOn=el.dataset.on==='true';
+  el.dataset.on=(!isOn).toString();
+  el.style.background=!isOn?'var(--accent)':'var(--border2)';
+  el.querySelector('div').style.left=!isOn?'19px':'2px';
+}
+</script>
+</body>
+</html>
